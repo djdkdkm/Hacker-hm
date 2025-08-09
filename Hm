@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>واجهة هكر - عرض توضيحي</title>
+  <style>
+    :root{--bg:#050608;--panel:#071018;--accent:#ff3b3b;--glow:rgba(255,59,59,0.12)}
+    html,body{height:100%;margin:0;font-family:Consolas,Monaco,monospace;background:linear-gradient(180deg,var(--bg),#000);color:#c7f9d6}
+    .wrap{display:flex;flex-direction:column;height:100%;padding:24px;gap:12px}
+    header{display:flex;justify-content:space-between;align-items:center}
+    .brand{font-size:18px;letter-spacing:1px;color:var(--accent)}
+    .panel{background:linear-gradient(180deg,var(--panel),#071526);border-radius:12px;padding:16px;box-shadow:0 6px 30px var(--glow);flex:1;display:flex;gap:12px}
+    .left{width:64%;display:flex;flex-direction:column}
+    .right{flex:1;display:flex;flex-direction:column}
+    .terminal{background:#00110a;border-radius:8px;padding:12px;flex:1;overflow:auto;border:1px solid rgba(0,255,140,0.04)}
+    .line{font-size:13px;line-height:1.4;white-space:pre-wrap}
+    .controls{display:flex;gap:8px;margin-bottom:8px}
+    button{background:#071018;border:1px solid rgba(255,255,255,0.04);color:#c7f9d6;padding:8px 10px;border-radius:8px;cursor:pointer}
+    button.secondary{background:transparent;border:1px dashed rgba(255,255,255,0.03)}
+    .stats{background:linear-gradient(180deg,#021214,#041622);padding:12px;border-radius:8px;min-height:120px}
+    .stat{font-size:13px;margin-bottom:6px}
+    .fader{opacity:0.85;font-size:12px;color:#9fdab0}
+    .red{color:var(--accent)}
+    footer{font-size:12px;color:#9fdab0;opacity:0.9}
+    .cursor{display:inline-block;width:8px;height:16px;background:var(--accent);margin-right:6px;animation:blink 1s steps(2) infinite}
+    @keyframes blink{50%{opacity:0}}
+    @media(max-width:900px){.panel{flex-direction:column}.left{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">واجهة الهكر — عرض توضيحي (آمن)</div>
+      <div class="fader">لاختبار العرض فقط — لا تتعامل مع بيانات حسّاسة</div>
+    </header>
+
+    <main class="panel">
+      <section class="left">
+        <div class="controls">
+          <button id="startBtn">ابدأ المحاكاة</button>
+          <button id="stopBtn" class="secondary">أوقف</button>
+          <button id="randomBtn" class="secondary">سجلٍ عشوائي</button>
+        </div>
+        <div class="terminal" id="terminal" aria-live="polite"></div>
+      </section>
+
+      <aside class="right">
+        <div class="stats">
+          <div class="stat"><strong>الحالة:</strong> <span id="status">متوقف</span></div>
+          <div class="stat"><strong>نشاط وهمي:</strong> <span id="activity">—</span></div>
+          <div class="stat"><strong>معدل الأحداث:</strong> <span id="rate">0/s</span></div>
+          <hr style="opacity:0.06;margin:8px 0">
+          <div class="stat"><strong class="red">تنبيه توضيحي:</strong> الواجهة للتسلية فقط وليس للاختراق.</div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      صنع للعرض — افتح الملف محليًا أو انشره على GitHub Pages.
+    </footer>
+  </div>
+
+  <script>
+    const logs = [
+      'بدء فحص المنافذ...','الاتصال بخادم بعيد: 192.168.1.'+Math.floor(Math.random()*255),
+      'استخراج رؤوس الحزم...','فحص صلاحيات المستخدم...','محاولة تجاوز الجدار الناري (وهمي)...',
+      'تم العثور على ملف: secret_backup_2024.zip','استخراج بيانات (محاكاة) 12%','توليد تقرير...','تهيئة جلسة مشاهدة (read-only)...'
+    ];
+
+    const terminal = document.getElementById('terminal');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const randomBtn = document.getElementById('randomBtn');
+    const statusEl = document.getElementById('status');
+    const activityEl = document.getElementById('activity');
+    const rateEl = document.getElementById('rate');
+
+    let interval = null;
+    let speed = 800;
+
+    function appendLine(text){
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.textContent = text;
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function typeOut(text){
+      const wrapper = document.createElement('div');
+      wrapper.className = 'line';
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      wrapper.appendChild(cursor);
+      terminal.appendChild(wrapper);
+      terminal.scrollTop = terminal.scrollHeight;
+      let i=0;
+      const t = setInterval(()=>{
+        if(i>=text.length){
+          clearInterval(t);
+          wrapper.removeChild(cursor);
+          wrapper.textContent = text;
+          terminal.scrollTop = terminal.scrollHeight;
+          return;
+        }
+        wrapper.textContent = text.slice(0,i+1);
+        i++;
+      }, 16 + Math.random()*20);
+    }
+
+    function startSimulation(){
+      if(interval) return;
+      statusEl.textContent = 'يعمل';
+      activityEl.textContent = 'نشاط محاكاة';
+      rateEl.textContent = '1/s';
+      appendLine('[INFO] بدء محاكاة واجهة شبكة — هذا نص وهمي.');
+      interval = setInterval(()=>{
+        const msg = logs[Math.floor(Math.random()*logs.length)];
+        typeOut('> ' + msg + '  ['+new Date().toLocaleTimeString()+']');
+      }, speed);
+    }
+
+    function stopSimulation(){
+      if(!interval) return;
+      clearInterval(interval); interval = null;
+      statusEl.textContent = 'متوقف';
+      activityEl.textContent = '—';
+      rateEl.textContent = '0/s';
+      appendLine('[INFO] توقّف المحاكاة.');
+    }
+
+    function randomBurst(){
+      for(let i=0;i<6;i++){
+        setTimeout(()=>{
+          const msg = logs[Math.floor(Math.random()*logs.length)];
+          typeOut('> ' + msg + '  ['+new Date().toLocaleTimeString()+']');
+        }, i*120);
+      }
+    }
+
+    startBtn.addEventListener('click', ()=>startSimulation());
+    stopBtn.addEventListener('click', ()=>stopSimulation());
+    randomBtn.addEventListener('click', ()=>randomBurst());
+
+    appendLine('مرحباً — هذه محاكاة واجهة \"هكر\" للعرض فقط. اضغط \"ابدأ المحاكاة\" للبدء.');
+  </script>
+</body>
+</html>
